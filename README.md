@@ -1,6 +1,6 @@
 # 🧠 JARVIS-OS (Fable 5 V.A.U.L.T. Architecture)
 
-> **Status: Production-Ready** | A 100% local, voice-driven AI command center and autonomous agentic OS running on any Windows machine.
+> **Status: personal prototype for Windows.** Speech recognition and speech output run locally on the CPU. Reasoning and tool use run on the Gemini API, so an internet connection and an API key are required.
 
 JARVIS-OS is modeled on the decoupled Fable 5 OS framework. It handles multi-threaded local speech processing, cross-functional dynamic skill mapping, and persistent asynchronous long-term memory via local Markdown graphs.
 
@@ -10,8 +10,8 @@ JARVIS-OS is modeled on the decoupled Fable 5 OS framework. It handles multi-thr
 
 * **The Brain (Skill Paradigm):** Orchestrated by **Gemini 2.5 Flash**. Native system scripts and dynamic skill subdirectories are evaluated, mapped, and appended to the LLM's functional execution scope at runtime.
 * **The Memory (Obsidian Vault RAG):** Bypasses centralized relational databases. System events, commands, and structured reports are written as standalone `.md` files via local secure HTTPS REST channels.
-* **The Voice (100% Offline Pipe):**
-* **Ears (STT):** `faster-whisper-small.en` running on local CPU utilizing ahead-of-time ambient acoustic calibration to mitigate audio clipping.
+* **The Voice (runs offline):**
+* **Ears (STT):** `faster-whisper-small.en` running on the CPU with int8 quantization. The microphone's energy threshold is calibrated to room noise once at startup.
 * **Mouth (TTS):** `Kokoro v1.0` executing natively via ONNX runtimes to produce studio-grade natural human speech patterns without cloud overhead.
 
 
@@ -44,10 +44,11 @@ uv pip install -r requirements.txt
 
 ### 3. Local Model Deployment
 
-Jarvis operates 100% offline. To bypass manual Hugging Face searching, initialize the included setup downloader to fetch the speech assets:
+The Whisper model downloads itself on first run. Download the two Kokoro files into the project root:
 
-```bash
-uv run download_kokoro.py
+```powershell
+curl.exe -L -O https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl.exe -L -O https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 
 ```
 
@@ -59,7 +60,7 @@ Initialize a clean local vault inside your Obsidian desktop app.
 
 1. Navigate to **Settings** > **Community Plugins** and toggle "Restricted Mode" off.
 2. Install, activate, and enable the **Local REST API** plugin.
-3. Open the plugin configurations: Verify that the endpoint utilizes secure HTTPS (`https://127.0.0.1:27123`) and copy your unique alphanumeric API Key.
+3. Open the plugin configurations: Verify that the endpoint utilizes secure HTTPS (`https://127.0.0.1:27124`) and copy your unique alphanumeric API Key.
 
 ### 5. Runtime Environment Setup
 
@@ -74,7 +75,7 @@ Open the newly created `.env` file and insert your respective authorization stri
 
 ```env
 GOOGLE_API_KEY=your_gemini_api_key_here
-OBSIDIAN_URL=https://127.0.0.1:27123
+OBSIDIAN_URL=https://127.0.0.1:27124
 OBSIDIAN_API_KEY=your_copied_raw_api_key_here
 
 ```
